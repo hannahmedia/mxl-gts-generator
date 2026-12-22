@@ -1,0 +1,14 @@
+[package]
+name = "mxl-gts-generator"
+version = "0.1.0"
+edition = "2021"
+authors = ["Hannah Anthony"]
+description = "MXL media function to generate a Greenwitch Time Signal (\"The Pips\")"
+license = "MIT"
+
+[dependencies]
+mxl = { git = "https://github.com/dmf-mxl/mxl", subdir = "rust/mxl" }
+clap = { version = "4.6.10", features = ["derive", "env"] }
+bytemuck = "1.25.2"
+log = "0.4.35"
+ctrlc = "3.5.4"
