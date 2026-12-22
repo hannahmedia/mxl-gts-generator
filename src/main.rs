@@ -67,6 +67,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         std::process::exit(2);
     }
 
+    env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info"))
+        .target(env_logger::Target::Stdout)
+        .init();
+
     let running = Arc::new(AtomicBool::new(true));
     let r = Arc::clone(&running);
     ctrlc::set_handler(move || {
@@ -84,16 +88,27 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mxl_instance = mxl::MxlInstance::new(mxl_api, &args.domain_path, "")?;
 
     let grain_rate = args.sample_rate / (args.chunk_size as u64);
+    let version = {
+        let time = mxl_instance.get_time();
+        let seconds = time / 1_000_000_000;
+        let nanos = time % 1_000_000_000;
+        format!("{seconds}:{nanos}")
+    };
     let flow_def = format!(
         r#"{{
             "id": "{}",
             "format": "urn:x-nmos:format:audio",
+            "version": "{}",
+            "label": "Greenwich Time Signal",
+            "description": "Generated 32-bit float PTP-accurate Greenwich Time Signal",
             "media_type": "audio/float32",
             "sample_rate": {{ "numerator": {}, "denominator": 1 }},
             "channel_count": {},
-            "grain_rate": {{ "numerator": {}, "denominator": 1 }}
+            "grain_rate": {{ "numerator": {}, "denominator": 1 }},
+            "bit_depth": 32,
+            "tags": {{ "urn:x-nmos:tag:grouphint/v1.0": ["Greenwich Time Signal:Audio"] }}
         }}"#,
-        args.flow_id, args.sample_rate, args.channels, grain_rate
+        args.flow_id, version, args.sample_rate, args.channels, grain_rate
     );
 
     let (writer, flow_config_info, was_created) = mxl_instance.create_flow_writer(&flow_def, None)?;

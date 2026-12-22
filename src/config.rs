@@ -37,7 +37,7 @@ pub(crate) const fn validate(
                     (an integer number of chunks must be able to perfectly fit the 100ms pip)");
     }
 
-    if amplitude > 1.0 {
+    if amplitude < 0.0 || amplitude > 1.0 {
         return Err("amplitude must be in the range -inf dBFS to 0 dBFS");
     }
     if !(minimum_chunks_ahead >= 0.0 && minimum_chunks_ahead.is_finite()) {
@@ -71,7 +71,13 @@ fn convert_dbfs(s: &str) -> Result<f32, String> {
         return Err("dBFS cannot be NaN or +INF".to_string());
     }
 
-    Ok(val)
+    if val > 0.0f32 {
+    	return Err("if you need amplitude >0dBFS, you'll have to modify the code; misconfiguration should not deafen you :)".to_string());
+    }
+
+    let linear_val = 10.0f32.powf(val / 20.0);
+
+    Ok(linear_val)
 }
 
 #[derive(Parser, Debug)]
