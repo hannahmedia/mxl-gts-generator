@@ -1,0 +1,17 @@
+services:
+  mxl-gts-generator:
+    build: .
+    ipc: host
+    environment:
+      - RUST_LOG=info
+      - FLOW_ID=d9939faf-239a-438c-a18d-925fab608832
+      - CHANNELS=2
+      - SAMPLE_RATE=48000
+      - CHUNK_SIZE=480
+      - AMPLITUDE=-18
+      - MINIMUM_CHUNKS_AHEAD=0.5
+      - DOMAIN_PATH=/dev/shm/mxl
+    volumes:
+      - type: bind
+        source: /dev/shm/mxl
+        target: /dev/shm/mxl
