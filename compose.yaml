@@ -11,6 +11,7 @@ services:
       - AMPLITUDE=-18
       - MINIMUM_CHUNKS_AHEAD=0.5
       - DOMAIN_PATH=/dev/shm/mxl
+      - PIP_MINUTES=15
     volumes:
       - type: bind
         source: /dev/shm/mxl

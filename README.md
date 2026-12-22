@@ -33,6 +33,9 @@ AMPLITUDE=-18
 
 # Write the next chunk when MINIMUM_CHUNKS_AHEAD chunks are remaining (0.5 = when 50% of current chunk)
 MINIMUM_CHUNKS_AHEAD=0.5
+
+# Which minutes (multiples of) to emit the signal on (15 = every 15 minutes)
+PIP_MINUTES=15
 ```
 
 You should also configure the MXL domain in `compose.yaml`.

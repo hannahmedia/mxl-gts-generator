@@ -10,13 +10,16 @@ use mxl::config::get_mxl_so_path;
 use log::{info, warn};
 
 #[inline]
-fn is_pip_active(sample_index: u64, sample_rate: u64) -> bool {
-    let sec_in_minute = (sample_index / sample_rate) % 60;
+fn is_pip_active(sample_index: u64, sample_rate: u64, pip_minutes: u64) -> bool {
+    let utc_seconds = (sample_index / sample_rate) - 37;
+
+    let minute_in_hour = (utc_seconds / 60) % 60;
+    let sec_in_minute = utc_seconds % 60;
     let sample_in_sec = sample_index % sample_rate;
 
     match sec_in_minute {
-        32..=36 => sample_in_sec < (sample_rate / 10),  // 100 ms (32..36 TAI == 55..59 UTC)
-        37 => sample_in_sec < (sample_rate / 2),        // 500 ms (37 TAI == 00 UTC)
+        55..=59 => (sample_in_sec < (sample_rate / 10)) && (minute_in_hour + 1) % pip_minutes == 0,
+        0 => sample_in_sec < (sample_rate / 2) && minute_in_hour % pip_minutes == 0,
         _ => false,
     }
 }
@@ -27,11 +30,12 @@ fn write_chunk(
     sample_rate: u64,
     channels: usize,
     chunk_size: usize,
+    pip_minutes: u64,
     prewritten_sine_data: &[u8],
 ) -> Result<(), Box<dyn std::error::Error>> {
     let mut buffer_slice = writer.open_samples(write_idx, chunk_size)?;
 
-    if is_pip_active(write_idx, sample_rate) {
+    if is_pip_active(write_idx, sample_rate, pip_minutes) {
         for ch in 0..channels {
             let (dest, dest_wrapped) = buffer_slice.channel_data_mut(ch)?;
 
@@ -62,6 +66,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         args.chunk_size,
         args.amplitude,
         args.minimum_chunks_ahead,
+        args.pip_minutes,
     ) {
         eprintln!("Invalid args: {reason}");
         std::process::exit(2);
@@ -135,6 +140,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             args.sample_rate,
             args.channels,
             args.chunk_size,
+            args.pip_minutes,
             &sine_chunk_bytes,
         )?;
         write_idx += chunk_samples;
@@ -163,6 +169,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             args.sample_rate,
             args.channels,
             args.chunk_size,
+            args.pip_minutes,
             &sine_chunk_bytes,
         )?;
         write_idx += chunk_samples;

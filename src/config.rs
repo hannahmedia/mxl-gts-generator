@@ -7,6 +7,7 @@ const DEFAULT_CHANNELS: usize = 2;
 const DEFAULT_CHUNK_SIZE: usize = 480; // 10ms per chunk
 const DEFAULT_AMPLITUDE: f32 = 0.12589255; // -18dBFS
 const DEFAULT_MINIMUM_CHUNKS_AHEAD: f64 = 0.5; // write when 50% of current chunk remaining
+const DEFAULT_PIP_MINUTES: u64 = 15; // Signal every 15 minutes
 
 pub(crate) const fn validate(
     sample_rate: u64,
@@ -14,6 +15,7 @@ pub(crate) const fn validate(
     chunk_size: usize,
     amplitude: f32,
     minimum_chunks_ahead: f64,
+    pip_minutes: u64,
 ) -> Result<(), &'static str> {
     if sample_rate == 0 || sample_rate % 10 != 0 {
         return Err("sample_rate must be > 0 and multiple of 10");
@@ -44,6 +46,10 @@ pub(crate) const fn validate(
         return Err("minimum_chunks_ahead must be a finite number >= 0.0");
     }
 
+    if pip_minutes <= 0 || pip_minutes >= 60 {
+        return Err("pip minutes must be between 1-59");
+    }
+
     Ok(())
 }
 
@@ -55,6 +61,7 @@ const _: () = {
         DEFAULT_CHUNK_SIZE,
         DEFAULT_AMPLITUDE,
         DEFAULT_MINIMUM_CHUNKS_AHEAD,
+        DEFAULT_PIP_MINUTES,
     ) {
         panic!("{}", msg);
     }
@@ -110,4 +117,8 @@ pub(crate) struct Args {
     /// Minimum number of chunks to keep pre-written ahead of the live PTP clock
     #[arg(long, env, default_value_t = DEFAULT_MINIMUM_CHUNKS_AHEAD)]
     pub(crate) minimum_chunks_ahead: f64,
+
+    /// Minutes of the hour (multiples of) the signal should be active for
+    #[arg(long, env, default_value_t = DEFAULT_PIP_MINUTES)]
+    pub(crate) pip_minutes: u64,
 }
