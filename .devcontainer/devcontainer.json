@@ -1,0 +1,9 @@
+{
+	"name": "mxl-gts-generator",
+	"image": "mcr.microsoft.com/devcontainers/rust:2-1-trixie",
+	"remoteUser": "root",
+	"containerEnv": {
+		"VCPKG_ROOT": "/opt/vcpkg"
+	},
+	"onCreateCommand": "apt-get update && apt-get install -y build-essential cmake ninja-build clang lld pkg-config zip unzip tar curl git libgstreamer1.0-dev && git clone https://github.com/microsoft/vcpkg /opt/vcpkg && /opt/vcpkg/bootstrap-vcpkg.sh -disableMetrics"
+}
